@@ -1,0 +1,54 @@
+# Locked brand config for gmaps-lead-scraper
+# Source of truth: ~/personal/aiwithvishal-brand/
+# Mirror copy in: brand-assets/AIwithVishal/
+
+brand: AIwithVishal
+owner: Vishal Prasad
+github: Vishal-ml-ds
+project: gmaps-lead-scraper
+
+# Default appearance — dark mode locked
+appearance:
+  default_mode: dark
+  light_mode_supported: false
+
+# Working palette (refine after first portfolio mockup; see brand-assets/AIwithVishal/README.md)
+palette:
+  background_dark: "#0A0E14"
+  surface_elevated: "#13181F"
+  text_primary: "#E4E8EE"
+  text_secondary: "#8B95A5"
+  accent_primary: "#7C5CFC"
+  accent_secondary: "#FF9A4D"
+  line: "#1F262F"
+
+# Voice — banned words flagged in any agent-generated copy
+voice:
+  banned:
+    - excited
+    - thrilled
+    - delighted to share
+    - leverage
+    - leveraging
+    - transformative
+    - game-changing
+    - synergy
+    - synergize
+    - best-in-class
+    - world-class
+    - unlock
+    - unlocked
+    - revolutionary
+    - empower
+    - empowering
+    - cutting-edge
+    - dive deep
+    - let's dive in
+  sentence_max_words: 25
+  voice_test: "Would I say this to my younger brother?"
+
+# Output formatting defaults
+output:
+  excel_header_fill: "#1F4E79"   # readable on dark dashboards; safe on white printouts
+  excel_header_text: "#FFFFFF"
+  filename_format: "{industry}_{city}_{date}.csv"

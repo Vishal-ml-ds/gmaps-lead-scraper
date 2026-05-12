@@ -1,0 +1,89 @@
+name: Scrape Google Maps Leads
+
+on:
+  workflow_dispatch:
+    inputs:
+      query:
+        description: "Industry to search (e.g. 'digital marketing agencies', 'ca firms')"
+        required: true
+        type: string
+        default: "digital marketing agencies"
+      location:
+        description: "City / region (e.g. 'Bangalore', 'Mumbai', 'Goa')"
+        required: true
+        type: string
+        default: "Bangalore"
+      limit:
+        description: "Max leads per query (Apify cost ~ $0.004 per lead)"
+        required: true
+        type: string
+        default: "25"
+      min_rating:
+        description: "Optional minimum Google rating (blank to skip)"
+        required: false
+        type: string
+        default: ""
+      fixture:
+        description: "Use offline fixture data (no API calls) — for smoke tests"
+        required: false
+        type: boolean
+        default: false
+
+jobs:
+  scrape:
+    name: Scrape -> Clean -> CSV
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Run scraper
+        env:
+          APIFY_API_TOKEN: ${{ secrets.APIFY_API_TOKEN }}
+          OUTSCRAPER_API_KEY: ${{ secrets.OUTSCRAPER_API_KEY }}
+          HUNTER_API_KEY: ${{ secrets.HUNTER_API_KEY }}
+          EURI_API_KEY: ${{ secrets.EURI_API_KEY }}
+        run: |
+          ARGS=(
+            "${{ inputs.query }}"
+            "${{ inputs.location }}"
+            --limit "${{ inputs.limit }}"
+          )
+          if [ -n "${{ inputs.min_rating }}" ]; then
+            ARGS+=(--min-rating "${{ inputs.min_rating }}")
+          fi
+          if [ "${{ inputs.fixture }}" = "true" ]; then
+            ARGS+=(--fixture)
+          fi
+          python main.py "${ARGS[@]}"
+
+      - name: Upload leads CSV
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: leads-csv
+          path: leads/*.csv
+          if-no-files-found: warn
+          retention-days: 30
+
+      - name: Upload leads Excel (if generated)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: leads-xlsx
+          path: leads/*.xlsx
+          if-no-files-found: ignore
+          retention-days: 30
